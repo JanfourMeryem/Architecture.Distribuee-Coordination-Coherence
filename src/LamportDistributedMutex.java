@@ -5,12 +5,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LamportDistributedMutex {
 
     private static final int NB_PROCESSUS = 3;
+    private static final double PROBABILITE_PANNE = 1.0;
+
+    private static final boolean MODE_COMPARAISON = false;
+    private static final int NB_ACCES_PAR_PROCESSUS = 3;
 
     // ==================== CANAL RESEAU ====================
 
     static class CanalReseau {
 
         private final Random random = new Random();
+        private static final double PROBABILITE_PERTE = 0.0;
 
         private final AtomicInteger compteurMessages =
                 new AtomicInteger(0);
@@ -26,6 +31,11 @@ public class LamportDistributedMutex {
             if (ferme) return;
 
             compteurMessages.incrementAndGet();
+            if (random.nextDouble() < PROBABILITE_PERTE) {
+                System.out.println("Message perdu : " + msg.type
+                        + " de P" + src.id + " vers P" + dest.id);
+                return;
+            }
 
             int delai = 300 + random.nextInt(500);
 
@@ -92,6 +102,9 @@ public class LamportDistributedMutex {
 
         private volatile boolean panneDemandee = false;
         private volatile boolean arretDemande = false;
+
+        private long tempsAttenteTotal = 0;
+        private int nombreAccesSC = 0;
 
         Queue<Message> fileRequetes = new PriorityBlockingQueue<>(
                 11,
@@ -219,6 +232,7 @@ public class LamportDistributedMutex {
                     "P" + id + " demande la section critique"
             );
 
+            long debutAttente = System.nanoTime();
             diffuserMessage(TypeMessage.REQUEST);
 
             while (!enPanne) {
@@ -254,6 +268,15 @@ public class LamportDistributedMutex {
             }
 
             if (enPanne) return;
+
+
+            long tempsAttente = System.nanoTime() - debutAttente;
+
+            tempsAttenteTotal += tempsAttente;
+            nombreAccesSC++;
+
+            System.out.printf("P%d - Temps d'attente : %.2f ms%n",
+                    id, tempsAttente / 1_000_000.0);
 
             entrerSectionCritique();
 
@@ -316,6 +339,14 @@ public class LamportDistributedMutex {
             System.out.println(affichage);
         }
 
+        public double getTempsAttenteMoyen() {
+            if (nombreAccesSC == 0) {
+                return 0;
+            }
+
+            return tempsAttenteTotal / 1_000_000.0 / nombreAccesSC;
+        }
+
         // Execution du processus
 
         @Override
@@ -323,7 +354,9 @@ public class LamportDistributedMutex {
 
             try {
 
-                while (!enPanne && !arretDemande) {
+                while (!enPanne && !arretDemande
+                        && (!MODE_COMPARAISON
+                        || nombreAccesSC < NB_ACCES_PAR_PROCESSUS)) {
 
                     if (panneDemandee) {
 
@@ -386,12 +419,19 @@ public class LamportDistributedMutex {
         }
 
         // Simulation d'une panne de P2 apres 8 secondes
-
+        if (!MODE_COMPARAISON) {
         Thread.sleep(8000);
 
-        System.out.println("\n=== Simulation de la panne de P2 ===");
+        Random random = new Random();
 
-        processus.get(1).setEnPanne(true);
+        if (random.nextDouble() < PROBABILITE_PANNE) {
+            System.out.println("\n=== Simulation de la panne de P2 ===");
+            processus.get(1).setEnPanne(true);
+        } else {
+            System.out.println("\n=== Aucune panne declenchee ===");
+        }
+
+
 
         // Continuer la simulation pendant 12 secondes
 
@@ -401,6 +441,7 @@ public class LamportDistributedMutex {
 
         for (Processus p : processus) {
             p.demanderArret();
+        }
         }
 
         // Attendre la fin des threads
@@ -421,5 +462,14 @@ public class LamportDistributedMutex {
                 "Nombre total de messages envoyes : "
                         + canal.getNombreMessages()
         );
+
+        System.out.println("\n=== Temps moyens d'attente ===");
+
+        for (Processus p : processus) {
+            System.out.printf(
+                    "P%d : %.2f ms%n",
+                    p.id, p.getTempsAttenteMoyen()
+            );
+        }
     }
 }
