@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TP3 D2 - Aléatoire" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="consensus.SimulationConsensus" />
+    <option name="PROGRAM_PARAMETERS" value="aleatoire" />
+    <module name="tp3-coordination" />
+    <output_file path="$PROJECT_DIR$/out/validation-ide/D2-aleatoire.txt" is_save="true" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

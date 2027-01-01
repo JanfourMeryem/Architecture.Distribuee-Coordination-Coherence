@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TP3 D1 - 2PL" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="verrouillage.Simulation2PL" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <module name="tp3-coordination" />
+    <output_file path="$PROJECT_DIR$/out/validation-ide/D1.txt" is_save="true" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

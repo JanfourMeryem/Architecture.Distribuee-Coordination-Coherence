@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TP3 A - Lamport" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="LamportExclusion" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <module name="tp3-coordination" />
+    <output_file path="$PROJECT_DIR$/out/validation-ide/A.txt" is_save="true" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

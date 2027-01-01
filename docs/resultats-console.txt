@@ -1,0 +1,634 @@
+TP3 — Sorties enregistrées par IntelliJ IDEA 2026.3.2, JDK 21.0.13
+
+--- Configuration A ---
+Processus 1 demande SC à t=1
+Processus 2 demande SC à t=4
+Processus 0 demande SC à t=7
+--> Processus 1 entre en SC (t=9)
+<-- Processus 1 quitte SC (t=9)
+--> Processus 2 entre en SC (t=11)
+<-- Processus 2 quitte SC (t=11)
+--> Processus 0 entre en SC (t=13)
+Processus 1 demande SC à t=14
+<-- Processus 0 quitte SC (t=13)
+Processus 2 demande SC à t=18
+Processus 0 demande SC à t=21
+--> Processus 1 entre en SC (t=23)
+<-- Processus 1 quitte SC (t=23)
+--> Processus 2 entre en SC (t=25)
+<-- Processus 2 quitte SC (t=25)
+--> Processus 0 entre en SC (t=28)
+Processus 1 demande SC à t=28
+Processus 2 demande SC à t=31
+<-- Processus 0 quitte SC (t=28)
+Processus 0 demande SC à t=34
+--> Processus 1 entre en SC (t=37)
+<-- Processus 1 quitte SC (t=37)
+--> Processus 2 entre en SC (t=39)
+<-- Processus 2 quitte SC (t=39)
+--> Processus 0 entre en SC (t=41)
+<-- Processus 0 quitte SC (t=41)
+
+--- Configuration B ---
+=== Debut de la simulation ===
+P2 demande la section critique
+P1 demande la section critique
+P3 demande la section critique
+P1 - Temps d'attente : 951.67 ms
+P1 entre en section critique (horloge=7)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 ]
+P2 - Temps d'attente : 3373.87 ms
+P2 entre en section critique (horloge=9)
+P1 demande la section critique
+P2 quitte la section critique
+File de P2 : [P3 @t=1 ]
+P3 - Temps d'attente : 5594.67 ms
+P3 entre en section critique (horloge=12)
+P2 demande la section critique
+P3 quitte la section critique
+File de P3 : [P1 @t=9 P2 @t=13 ]
+
+=== Simulation de la panne de P2 ===
+P1 - Temps d'attente : 3220.80 ms
+P1 entre en section critique (horloge=17)
+P3 demande la section critique
+P1 quitte la section critique
+File de P1 : [P2 @t=13 ]
+P2 - Temps d'attente : 3531.61 ms
+P2 entre en section critique (horloge=21)
+P1 demande la section critique
+P2 quitte la section critique
+File de P2 : [P3 @t=17 P1 @t=21 ]
+P2 tombe en panne !
+P3 - Temps d'attente : 2918.73 ms
+P3 entre en section critique (horloge=25)
+P3 quitte la section critique
+File de P3 : [P1 @t=21 ]
+P1 - Temps d'attente : 3120.85 ms
+P1 entre en section critique (horloge=29)
+P1 quitte la section critique
+File de P1 : []
+P3 demande la section critique
+P3 - Temps d'attente : 1006.75 ms
+P3 entre en section critique (horloge=33)
+P1 demande la section critique
+P3 quitte la section critique
+File de P3 : []
+P1 - Temps d'attente : 1727.40 ms
+P1 entre en section critique (horloge=37)
+P1 quitte la section critique
+File de P1 : []
+
+=== Fin de la simulation ===
+Nombre total de messages envoyes : 46
+
+=== Temps moyens d'attente ===
+P1 : 2255.18 ms
+P2 : 3452.74 ms
+P3 : 3173.38 ms
+
+--- Configuration C ---
+=== Résultats MySQL : SELECT DATABASE(), VERSION(), id, name, email, version ===
+  MySQL | Base | ID | Nom | Email | Version
+  8.0.46 | replica_a | 1 | Alice | alice@mail.com | 1
+  8.0.46 | replica_b | 1 | Alice | alice@mail.com | 1
+
+=== C.1 Incohérence des répliques ===
+  A après l’écriture                  Alice, alice_new@mail.com, version 2
+  B lu aussitôt                       Alice, alice@mail.com, version 1
+C.1 vérifié.
+
+=== C.2 Propagation asynchrone toutes les 5 s ===
+  B avant propagation                 Alice, alice@mail.com, version 1
+  Propagation A vers B terminée, version 2.
+  B après propagation                 Alice, alice_propagee@mail.com, version 2
+C.2 vérifié.
+
+=== C.3 Ordonnancement avec l’horloge de Lamport ===
+Ordres locaux opposés : A puis B sur A, B puis A sur B.
+  [Bdd A] applique A (t=1), email=alice_a@mail.com, horloge locale=1
+  [Bdd A] applique B (t=1), email=alice_b@mail.com, horloge locale=2
+  [Bdd B] applique B (t=1), email=alice_b@mail.com, horloge locale=1
+  [Bdd B] applique A (t=1), email=alice_a@mail.com, horloge locale=2
+  A après désordre                    Alice, alice_b@mail.com, version 2
+  B après désordre                    Alice, alice_a@mail.com, version 2
+Rejeu des mêmes événements par horloge croissante, puis identifiant de serveur.
+  [Bdd A] applique A (t=1), email=alice_a@mail.com, horloge locale=2
+  [Bdd A] applique B (t=1), email=alice_b@mail.com, horloge locale=3
+  [Bdd B] applique A (t=1), email=alice_a@mail.com, horloge locale=3
+  [Bdd B] applique B (t=1), email=alice_b@mail.com, horloge locale=3
+  A après rejeu                       Alice, alice_b@mail.com, version 2
+  B après rejeu                       Alice, alice_b@mail.com, version 2
+C.3 vérifié.
+
+=== C.4 Latence aléatoire de 0 à 3 s ===
+  A, mise à jour rapide               Alice, alice_1@mail.com, version 2
+  A, mise à jour rapide               Alice, alice_2@mail.com, version 3
+  A, mise à jour rapide               Alice, alice_3@mail.com, version 4
+  B avant livraison                   Alice, alice@mail.com, version 1
+  Envoi version 2, latence simulée 2232 ms.
+  B après livraison, obsolète par rapport à A  Alice, alice_1@mail.com, version 2
+  Envoi version 3, latence simulée 2787 ms.
+  B après livraison, obsolète par rapport à A  Alice, alice_2@mail.com, version 3
+  Envoi version 4, latence simulée 756 ms.
+  B après livraison, à jour           Alice, alice_3@mail.com, version 4
+C.4 vérifié.
+
+=== C.5 Panne et partition ===
+Propagation suspendue. Chaque serveur reste accessible en écriture.
+  A pendant la coupure                Alice, alice_partition_a1@mail.com, version 2
+  B pendant la coupure                Alice, alice_partition_b1@mail.com, version 2
+  A pendant la coupure                Alice, alice_partition_a2@mail.com, version 3
+  B pendant la coupure                Alice, alice_partition_b2@mail.com, version 3
+  Cycle de propagation ignoré pendant la partition.
+Conflit : même version, deux emails. Reprise de la copie de A vers B.
+  Propagation A vers B terminée, version 3.
+  B à la reconnexion                  Alice, alice_partition_a2@mail.com, version 3
+  La valeur locale alice_partition_b2@mail.com a été écrasée sur B.
+C.5 vérifié.
+
+=== C.6 Écritures concurrentes sur la même ligne de replica_A ===
+Essai 1 sans verrou de lecture :
+  email2@mail.com lit la version 1
+  email1@mail.com lit la version 1
+  A, dernière écriture gagnante       Alice, email2@mail.com, version 2
+Essai 2 sans verrou de lecture :
+  email2@mail.com lit la version 1
+  email1@mail.com lit la version 1
+  A, dernière écriture gagnante       Alice, email1@mail.com, version 2
+Essai 3 sans verrou de lecture :
+  email2@mail.com lit la version 1
+  email1@mail.com lit la version 1
+  A, dernière écriture gagnante       Alice, email1@mail.com, version 2
+Même essai avec SELECT ... FOR UPDATE :
+  email2@mail.com lit la version 1
+  email1@mail.com lit la version 2
+  A après les deux transactions       Alice, email1@mail.com, version 3
+C.6 vérifié.
+
+=== C.7 Cohérence éventuelle ===
+  B lu aussitôt                       Alice, alice@mail.com, version 1
+  Propagation A vers B terminée, version 2.
+  B après convergence                 Alice, alice_convergence@mail.com, version 2
+Délai de convergence mesuré : 5051.238 ms
+C.7 vérifié.
+
+--- Configuration D1 ---
+=== D.1 2PL sur une ressource ===
+  T1 demande le verrou.
+  T1 obtient le verrou.
+  T2 demande le verrou.
+  T1 modifie la ressource. Nouvelle valeur = 1
+  T1 libère le verrou.
+  T2 obtient le verrou.
+  T2 modifie la ressource. Nouvelle valeur = 2
+  T2 libère le verrou.
+Valeur finale = 2. Les deux transactions sont terminées.
+
+--- Configuration D2 ---
+=== D.2 Consensus (majorité atteinte) ===
+  Leader 0 envoie PROPOSE(42).
+  Nœud 0 renvoie ACCEPT(42).
+  Nœud 1 renvoie ACCEPT(42).
+  Nœud 2 renvoie ACCEPT(42).
+  Nœud 3 rejette la proposition.
+  Nœud 4 rejette la proposition.
+  3/5 voix. Seuil de majorité : 3.
+  Le leader diffuse DECIDE(42).
+  État du nœud 0 : décision 42.
+  État du nœud 1 : décision 42.
+  État du nœud 2 : décision 42.
+  État du nœud 3 : décision 42.
+  État du nœud 4 : décision 42.
+Consensus atteint sur 42 dans les cinq nœuds.
+
+=== D.2 Consensus (majorité manquante) ===
+  Leader 0 envoie PROPOSE(42).
+  Nœud 0 renvoie ACCEPT(42).
+  Nœud 1 renvoie ACCEPT(42).
+  Nœud 2 rejette la proposition.
+  Nœud 3 rejette la proposition.
+  Nœud 4 rejette la proposition.
+  2/5 voix. Seuil de majorité : 3.
+  État du nœud 0 : aucune décision.
+  État du nœud 1 : aucune décision.
+  État du nœud 2 : aucune décision.
+  État du nœud 3 : aucune décision.
+  État du nœud 4 : aucune décision.
+Consensus échoué. Aucune valeur choisie.
+
+--- Configuration D2-aleatoire ---
+=== D.2 Consensus (votes aléatoires) ===
+  Leader 0 envoie PROPOSE(17).
+  Nœud 0 renvoie ACCEPT(17).
+  Nœud 1 rejette la proposition.
+  Nœud 2 rejette la proposition.
+  Nœud 3 renvoie ACCEPT(17).
+  Nœud 4 rejette la proposition.
+  2/5 voix. Seuil de majorité : 3.
+  État du nœud 0 : aucune décision.
+  État du nœud 1 : aucune décision.
+  État du nœud 2 : aucune décision.
+  État du nœud 3 : aucune décision.
+  État du nœud 4 : aucune décision.
+Consensus échoué. Aucune valeur choisie.
+
+--- Essais complémentaires en ligne de commande, hors IntelliJ ---
+
+--- B / canal ---
+P1 demande la section critique
+Envoi REQUEST P1 vers P2 t=1
+Envoi REPLY P2 vers P1 t=3
+Réception REQUEST P2, horloge 0 vers 3
+Réception REPLY P1, horloge 1 vers 4
+P1 - Temps d'attente : 1255.22 ms
+P1 entre en section critique (horloge=4)
+P1 quitte la section critique
+Envoi RELEASE P1 vers P2 t=5
+File de P1 : []
+Réception RELEASE P2, horloge 3 vers 6
+Trois messages reçus, trois envois comptés, file de P2 vide.
+
+--- B / perte ---
+P1 demande la section critique
+Perte injectée : REPLY de P2 vers P1.
+P1 attendait encore après 3 s. Fin de l'essai par interruption externe.
+
+--- B / panne-zero ---
+=== Debut de la simulation ===
+P1 demande la section critique
+P3 demande la section critique
+P2 demande la section critique
+P1 - Temps d'attente : 1471.09 ms
+P1 entre en section critique (horloge=7)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 ]
+P2 - Temps d'attente : 3396.33 ms
+P2 entre en section critique (horloge=9)
+P1 demande la section critique
+P2 quitte la section critique
+File de P2 : [P3 @t=1 P1 @t=9 ]
+P3 - Temps d'attente : 6022.67 ms
+P3 entre en section critique (horloge=13)
+P2 demande la section critique
+P3 quitte la section critique
+File de P3 : [P1 @t=9 ]
+
+=== Aucune panne declenchee ===
+P1 - Temps d'attente : 3568.32 ms
+P1 entre en section critique (horloge=17)
+P3 demande la section critique
+P1 quitte la section critique
+File de P1 : [P2 @t=13 ]
+P2 - Temps d'attente : 3497.44 ms
+P2 entre en section critique (horloge=21)
+P1 demande la section critique
+P2 quitte la section critique
+File de P2 : [P3 @t=17 ]
+P3 - Temps d'attente : 2717.65 ms
+P3 entre en section critique (horloge=23)
+P3 quitte la section critique
+File de P3 : [P1 @t=21 ]
+P2 demande la section critique
+P1 - Temps d'attente : 2518.57 ms
+P1 entre en section critique (horloge=29)
+P3 demande la section critique
+P1 quitte la section critique
+File de P1 : [P2 @t=25 ]
+P2 - Temps d'attente : 2718.49 ms
+P2 entre en section critique (horloge=33)
+P1 demande la section critique
+P2 quitte la section critique
+File de P2 : [P3 @t=29 ]
+P3 - Temps d'attente : 3323.25 ms
+P3 entre en section critique (horloge=38)
+P3 quitte la section critique
+File de P3 : [P1 @t=33 ]
+P1 - Temps d'attente : 3427.82 ms
+P1 entre en section critique (horloge=40)
+P1 quitte la section critique
+File de P1 : []
+
+=== Fin de la simulation ===
+Nombre total de messages envoyes : 60
+
+=== Temps moyens d'attente ===
+P1 : 2746.45 ms
+P2 : 3204.09 ms
+P3 : 4021.19 ms
+
+--- B / 2 ---
+P1 demande la section critique
+P2 demande la section critique
+P1 - Temps d'attente : 1268.26 ms
+P1 entre en section critique (horloge=4)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 ]
+P1 demande la section critique
+P2 - Temps d'attente : 3674.13 ms
+P2 entre en section critique (horloge=6)
+P2 quitte la section critique
+File de P2 : [P1 @t=6 ]
+P2 demande la section critique
+P1 - Temps d'attente : 2518.44 ms
+P1 entre en section critique (horloge=10)
+P1 quitte la section critique
+File de P1 : [P2 @t=10 ]
+P1 demande la section critique
+P2 - Temps d'attente : 2169.98 ms
+P2 entre en section critique (horloge=14)
+P2 quitte la section critique
+File de P2 : [P1 @t=14 ]
+P2 demande la section critique
+P1 - Temps d'attente : 2351.83 ms
+P1 entre en section critique (horloge=18)
+P1 quitte la section critique
+File de P1 : [P2 @t=18 ]
+P2 - Temps d'attente : 2739.21 ms
+P2 entre en section critique (horloge=22)
+P2 quitte la section critique
+File de P2 : []
+MESURE 2 3 18
+
+--- B / 3 ---
+P1 demande la section critique
+P2 demande la section critique
+P3 demande la section critique
+P1 - Temps d'attente : 1578.34 ms
+P1 entre en section critique (horloge=7)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 ]
+P1 demande la section critique
+P2 - Temps d'attente : 4270.95 ms
+P2 entre en section critique (horloge=9)
+P2 quitte la section critique
+File de P2 : [P3 @t=1 P1 @t=9 ]
+P2 demande la section critique
+P3 - Temps d'attente : 6998.08 ms
+P3 entre en section critique (horloge=13)
+P3 quitte la section critique
+File de P3 : [P1 @t=9 P2 @t=13 ]
+P3 demande la section critique
+P1 - Temps d'attente : 6294.01 ms
+P1 entre en section critique (horloge=17)
+P1 quitte la section critique
+File de P1 : [P2 @t=13 P3 @t=17 ]
+P1 demande la section critique
+P2 - Temps d'attente : 6373.65 ms
+P2 entre en section critique (horloge=22)
+P2 quitte la section critique
+File de P2 : [P3 @t=17 P1 @t=21 ]
+P2 demande la section critique
+P3 - Temps d'attente : 5481.56 ms
+P3 entre en section critique (horloge=27)
+P3 quitte la section critique
+File de P3 : [P1 @t=21 P2 @t=26 ]
+P3 demande la section critique
+P1 - Temps d'attente : 5332.37 ms
+P1 entre en section critique (horloge=32)
+P1 quitte la section critique
+File de P1 : [P2 @t=26 P3 @t=31 ]
+P2 - Temps d'attente : 5032.89 ms
+P2 entre en section critique (horloge=37)
+P2 quitte la section critique
+File de P2 : [P3 @t=31 ]
+P3 - Temps d'attente : 4025.75 ms
+P3 entre en section critique (horloge=40)
+P3 quitte la section critique
+File de P3 : []
+MESURE 3 3 54
+
+--- B / 4 ---
+P1 demande la section critique
+P3 demande la section critique
+P2 demande la section critique
+P4 demande la section critique
+P1 - Temps d'attente : 1568.11 ms
+P1 entre en section critique (horloge=10)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 P4 @t=1 ]
+P1 demande la section critique
+P2 - Temps d'attente : 3239.19 ms
+P2 entre en section critique (horloge=12)
+P2 quitte la section critique
+File de P2 : [P3 @t=1 P4 @t=1 P1 @t=12 ]
+P2 demande la section critique
+P3 - Temps d'attente : 5056.78 ms
+P3 entre en section critique (horloge=16)
+P3 quitte la section critique
+File de P3 : [P4 @t=1 P1 @t=12 P2 @t=16 ]
+P3 demande la section critique
+P4 - Temps d'attente : 7394.74 ms
+P4 entre en section critique (horloge=20)
+P4 quitte la section critique
+File de P4 : [P1 @t=12 P2 @t=16 P3 @t=20 ]
+P4 demande la section critique
+P1 - Temps d'attente : 7027.07 ms
+P1 entre en section critique (horloge=24)
+P1 quitte la section critique
+File de P1 : [P2 @t=16 P3 @t=20 P4 @t=24 ]
+P1 demande la section critique
+P2 - Temps d'attente : 7571.14 ms
+P2 entre en section critique (horloge=30)
+P2 quitte la section critique
+File de P2 : [P3 @t=20 P4 @t=24 P1 @t=28 ]
+P2 demande la section critique
+P3 - Temps d'attente : 7486.54 ms
+P3 entre en section critique (horloge=34)
+P3 quitte la section critique
+File de P3 : [P4 @t=24 P1 @t=28 P2 @t=34 ]
+P3 demande la section critique
+P4 - Temps d'attente : 7311.43 ms
+P4 entre en section critique (horloge=40)
+P4 quitte la section critique
+File de P4 : [P1 @t=28 P2 @t=34 P3 @t=38 ]
+P4 demande la section critique
+P1 - Temps d'attente : 7751.40 ms
+P1 entre en section critique (horloge=46)
+P1 quitte la section critique
+File de P1 : [P2 @t=34 P3 @t=38 P4 @t=44 ]
+P2 - Temps d'attente : 7549.64 ms
+P2 entre en section critique (horloge=50)
+P2 quitte la section critique
+File de P2 : [P3 @t=38 P4 @t=44 ]
+P3 - Temps d'attente : 7352.27 ms
+P3 entre en section critique (horloge=52)
+P3 quitte la section critique
+File de P3 : [P4 @t=44 ]
+P4 - Temps d'attente : 7382.36 ms
+P4 entre en section critique (horloge=55)
+P4 quitte la section critique
+File de P4 : []
+MESURE 4 3 108
+
+--- B / 5 ---
+P1 demande la section critique
+P4 demande la section critique
+P5 demande la section critique
+P2 demande la section critique
+P3 demande la section critique
+P1 - Temps d'attente : 1462.27 ms
+P1 entre en section critique (horloge=13)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 P4 @t=1 P5 @t=1 ]
+P1 demande la section critique
+P2 - Temps d'attente : 3861.58 ms
+P2 entre en section critique (horloge=15)
+P2 quitte la section critique
+File de P2 : [P3 @t=1 P4 @t=1 P5 @t=1 P1 @t=15 ]
+P2 demande la section critique
+P3 - Temps d'attente : 6372.19 ms
+P3 entre en section critique (horloge=19)
+P3 quitte la section critique
+File de P3 : [P4 @t=1 P5 @t=1 P1 @t=15 P2 @t=19 ]
+P3 demande la section critique
+P4 - Temps d'attente : 8827.16 ms
+P4 entre en section critique (horloge=23)
+P4 quitte la section critique
+File de P4 : [P5 @t=1 P1 @t=15 P2 @t=19 P3 @t=23 ]
+P4 demande la section critique
+P5 - Temps d'attente : 10803.07 ms
+P5 entre en section critique (horloge=27)
+P5 quitte la section critique
+File de P5 : [P1 @t=15 P2 @t=19 P3 @t=23 P4 @t=27 ]
+P5 demande la section critique
+P1 - Temps d'attente : 9547.27 ms
+P1 entre en section critique (horloge=31)
+P1 quitte la section critique
+File de P1 : [P2 @t=19 P3 @t=23 P4 @t=27 P5 @t=31 ]
+P1 demande la section critique
+P2 - Temps d'attente : 8858.93 ms
+P2 entre en section critique (horloge=35)
+P2 quitte la section critique
+File de P2 : [P3 @t=23 P4 @t=27 P5 @t=31 P1 @t=35 ]
+P2 demande la section critique
+P3 - Temps d'attente : 8082.78 ms
+P3 entre en section critique (horloge=41)
+P3 quitte la section critique
+File de P3 : [P4 @t=27 P5 @t=31 P1 @t=35 P2 @t=39 ]
+P3 demande la section critique
+P4 - Temps d'attente : 7848.68 ms
+P4 entre en section critique (horloge=45)
+P4 quitte la section critique
+File de P4 : [P5 @t=31 P1 @t=35 P2 @t=39 P3 @t=45 ]
+P4 demande la section critique
+P5 - Temps d'attente : 7347.29 ms
+P5 entre en section critique (horloge=51)
+P5 quitte la section critique
+File de P5 : [P1 @t=35 P2 @t=39 P3 @t=45 P4 @t=49 ]
+P5 demande la section critique
+P1 - Temps d'attente : 8055.34 ms
+P1 entre en section critique (horloge=55)
+P1 quitte la section critique
+File de P1 : [P2 @t=39 P3 @t=45 P4 @t=49 P5 @t=55 ]
+P2 - Temps d'attente : 8464.25 ms
+P2 entre en section critique (horloge=62)
+P2 quitte la section critique
+File de P2 : [P3 @t=45 P4 @t=49 P5 @t=55 ]
+P3 - Temps d'attente : 9370.26 ms
+P3 entre en section critique (horloge=64)
+P3 quitte la section critique
+File de P3 : [P4 @t=49 P5 @t=55 ]
+P4 - Temps d'attente : 9668.19 ms
+P4 entre en section critique (horloge=69)
+P4 quitte la section critique
+File de P4 : [P5 @t=55 ]
+P5 - Temps d'attente : 9158.61 ms
+P5 entre en section critique (horloge=74)
+P5 quitte la section critique
+File de P5 : []
+MESURE 5 3 180
+
+--- B / 6 ---
+P2 demande la section critique
+P1 demande la section critique
+P4 demande la section critique
+P5 demande la section critique
+P3 demande la section critique
+P6 demande la section critique
+P1 - Temps d'attente : 1459.03 ms
+P1 entre en section critique (horloge=16)
+P1 quitte la section critique
+File de P1 : [P2 @t=1 P3 @t=1 P4 @t=1 P5 @t=1 P6 @t=1 ]
+P1 demande la section critique
+P2 - Temps d'attente : 3172.27 ms
+P2 entre en section critique (horloge=18)
+P2 quitte la section critique
+File de P2 : [P3 @t=1 P4 @t=1 P5 @t=1 P6 @t=1 P1 @t=18 ]
+P2 demande la section critique
+P3 - Temps d'attente : 4979.07 ms
+P3 entre en section critique (horloge=22)
+P3 quitte la section critique
+File de P3 : [P4 @t=1 P5 @t=1 P6 @t=1 P1 @t=18 P2 @t=22 ]
+P3 demande la section critique
+P4 - Temps d'attente : 6943.92 ms
+P4 entre en section critique (horloge=26)
+P4 quitte la section critique
+File de P4 : [P5 @t=1 P6 @t=1 P1 @t=18 P2 @t=22 P3 @t=26 ]
+P4 demande la section critique
+P5 - Temps d'attente : 9151.98 ms
+P5 entre en section critique (horloge=30)
+P5 quitte la section critique
+File de P5 : [P6 @t=1 P1 @t=18 P2 @t=22 P3 @t=26 P4 @t=30 ]
+P5 demande la section critique
+P6 - Temps d'attente : 11343.23 ms
+P6 entre en section critique (horloge=34)
+P6 quitte la section critique
+File de P6 : [P1 @t=18 P2 @t=22 P3 @t=26 P4 @t=30 P5 @t=34 ]
+P6 demande la section critique
+P1 - Temps d'attente : 11463.45 ms
+P1 entre en section critique (horloge=38)
+P1 quitte la section critique
+File de P1 : [P2 @t=22 P3 @t=26 P4 @t=30 P5 @t=34 P6 @t=38 ]
+P1 demande la section critique
+P2 - Temps d'attente : 11572.04 ms
+P2 entre en section critique (horloge=44)
+P2 quitte la section critique
+File de P2 : [P3 @t=26 P4 @t=30 P5 @t=34 P6 @t=38 P1 @t=42 ]
+P2 demande la section critique
+P3 - Temps d'attente : 12206.45 ms
+P3 entre en section critique (horloge=48)
+P3 quitte la section critique
+File de P3 : [P4 @t=30 P5 @t=34 P6 @t=38 P1 @t=42 P2 @t=48 ]
+P3 demande la section critique
+P4 - Temps d'attente : 12229.45 ms
+P4 entre en section critique (horloge=54)
+P4 quitte la section critique
+File de P4 : [P5 @t=34 P6 @t=38 P1 @t=42 P2 @t=48 P3 @t=52 ]
+P4 demande la section critique
+P5 - Temps d'attente : 12268.89 ms
+P5 entre en section critique (horloge=61)
+P5 quitte la section critique
+File de P5 : [P6 @t=38 P1 @t=42 P2 @t=48 P3 @t=52 P4 @t=58 ]
+P5 demande la section critique
+P6 - Temps d'attente : 11794.40 ms
+P6 entre en section critique (horloge=66)
+P6 quitte la section critique
+File de P6 : [P1 @t=42 P2 @t=48 P3 @t=52 P4 @t=58 P5 @t=65 ]
+P6 demande la section critique
+P1 - Temps d'attente : 11991.25 ms
+P1 entre en section critique (horloge=74)
+P1 quitte la section critique
+File de P1 : [P2 @t=48 P3 @t=52 P4 @t=58 P5 @t=65 P6 @t=70 ]
+P2 - Temps d'attente : 11582.95 ms
+P2 entre en section critique (horloge=79)
+P2 quitte la section critique
+File de P2 : [P3 @t=52 P4 @t=58 P5 @t=65 P6 @t=70 ]
+P3 - Temps d'attente : 10873.01 ms
+P3 entre en section critique (horloge=81)
+P3 quitte la section critique
+File de P3 : [P4 @t=58 P5 @t=65 P6 @t=70 ]
+P4 - Temps d'attente : 10775.06 ms
+P4 entre en section critique (horloge=85)
+P4 quitte la section critique
+File de P4 : [P5 @t=65 P6 @t=70 ]
+P5 - Temps d'attente : 10470.94 ms
+P5 entre en section critique (horloge=87)
+P5 quitte la section critique
+File de P5 : [P6 @t=70 ]
+P6 - Temps d'attente : 9868.08 ms
+P6 entre en section critique (horloge=92)
+P6 quitte la section critique
+File de P6 : []
+MESURE 6 3 270
