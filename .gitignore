@@ -28,3 +28,8 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Configuration locale ###
+/.env
+/.env.*
+/.idea/dataSources.xml
