@@ -34,7 +34,7 @@ java -cp out/maven/classes consensus.SimulationConsensus aleatoire
 
 ## Résultats et compte rendu
 
-- [Compte rendu Word](docs/Compte-rendu-TP3.docx) et [PDF](output/pdf/Compte-rendu-TP3.pdf)
+- [Compte rendu Word](docs/Compte-rendu-TP3.docx) et [PDF](output/pdf/Compte-rendu-TP3-Archi.Distribuee.pdf)
 - [Conformité et limites](docs/conformite.md) et [journal des exécutions](docs/resultats-console.txt)
 - [Graphe des envois](docs/annexes/Messages-partie-B.pdf) et [tableau des concepts](docs/annexes/communication.md)
 - [Captures des consoles IntelliJ](docs/annexes/captures/)
